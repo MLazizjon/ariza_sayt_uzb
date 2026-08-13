@@ -11,12 +11,13 @@ import {
   FaTimes, 
   FaBriefcase,
   FaSpinner,
-  FaExclamationTriangle
+  FaExclamationTriangle,
+  FaSignOutAlt
 } from 'react-icons/fa';
 import { supabase } from '../../../supabase/supabase';
 import './adminmain.css';
 
-const AdminMain = () => {
+const AdminMain = ({ onLogout }) => {
   const [activeTab, setActiveTab] = useState('arizalar');
   const [requests, setRequests] = useState([]);
   const [fields, setFields] = useState([]);
@@ -37,7 +38,7 @@ const AdminMain = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deletingFieldId, setDeletingFieldId] = useState(null);
 
-  // Request Delete Modal State (Arizalarni o'chirish uchun modal)
+  // Request Delete Modal State
   const [isDeleteRequestModalOpen, setIsDeleteRequestModalOpen] = useState(false);
   const [deletingRequestId, setDeletingRequestId] = useState(null);
 
@@ -73,24 +74,21 @@ const AdminMain = () => {
     }
   };
 
-  // Label matnidan otomatik variable name yasash funksiyasi
   const generateVariableName = (label) => {
     return label
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9_ ]/g, '') // belgilar va so'roqlarni olib tashlaydi
-      .replace(/\s+/g, '_');        // probellarni _ ga almashtiradi
+      .replace(/[^a-z0-9_ ]/g, '')
+      .replace(/\s+/g, '_');
   };
 
   // --- ARIZA OPERATSIYALARI ---
 
-  // Arizani o'chirish modalini ochish
   const openDeleteRequestModal = (id) => {
     setDeletingRequestId(id);
     setIsDeleteRequestModalOpen(true);
   };
 
-  // Arizani o'chirishni tasdiqlash
   const handleConfirmDeleteRequest = async () => {
     if (!deletingRequestId) return;
 
@@ -230,10 +228,20 @@ const AdminMain = () => {
     <div className="admin-container">
       {/* HEADER */}
       <header className="admin-header">
-        <div className="logo-area">
-          <FaUserTie className="admin-icon" />
-          <span>Restoran Admin</span>
+        <div className="header-left">
+          <div className="logo-area">
+            <FaUserTie className="admin-icon" />
+            <span>Restoran Admin</span>
+          </div>
+
+          {/* CHIQISH TUGMASI LOGO YONIDA */}
+          {onLogout && (
+            <button className="btn-logout" onClick={onLogout}>
+              <FaSignOutAlt /> <span>Chiqish</span>
+            </button>
+          )}
         </div>
+
         <nav className="admin-nav">
           <button 
             className={`nav-btn ${activeTab === 'arizalar' ? 'active' : ''}`}
@@ -254,7 +262,7 @@ const AdminMain = () => {
       <main className="admin-main">
         {activeTab === 'arizalar' && (
           <section className="tab-section">
-            <h2>Userlardan kelgan arizalar va so'rovlar</h2>
+            <h2>Userlardan kelgan arizalar</h2>
             
             <div className="requests-grid">
               {requests.length === 0 ? (
@@ -305,7 +313,7 @@ const AdminMain = () => {
 
             {/* QO'SHISH FORMASI */}
             <form className="field-form" onSubmit={handleAddField}>
-              <h3>Yangi Input Maydoni Qo'shish</h3>
+              <h3>Yangi Maydoni Qo'shish</h3>
               
               <div className="form-row">
                 <input 
@@ -382,7 +390,7 @@ const AdminMain = () => {
         )}
       </main>
 
-      {/* ================= EDIT FIELD MODAL ================= */}
+      {/* EDIT MODAL */}
       {isEditModalOpen && editingField && (
         <div className="modal-overlay">
           <div className="modal-content">
@@ -435,7 +443,7 @@ const AdminMain = () => {
         </div>
       )}
 
-      {/* ================= DELETE FIELD CONFIRMATION MODAL ================= */}
+      {/* DELETE FIELD MODAL */}
       {isDeleteModalOpen && (
         <div className="modal-overlay">
           <div className="modal-content delete-modal">
@@ -456,7 +464,7 @@ const AdminMain = () => {
         </div>
       )}
 
-      {/* ================= DELETE REQUEST CONFIRMATION MODAL ================= */}
+      {/* DELETE REQUEST MODAL */}
       {isDeleteRequestModalOpen && (
         <div className="modal-overlay">
           <div className="modal-content delete-modal">

@@ -26,7 +26,7 @@
   .admin-header {
     background-color: #1e40af; /* To'q Ko'k */
     color: #ffffff;
-    padding: 0 24px;
+    padding: 12px 24px;
     min-height: 65px;
     display: flex;
     align-items: center;
@@ -35,6 +35,14 @@
     position: sticky;
     top: 0;
     z-index: 100;
+    gap: 15px;
+  }
+  
+  /* CHAP QISM: LOGO VA CHIQISH TUGMASI YONMA-YON */
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
   }
   
   .logo-area {
@@ -44,11 +52,35 @@
     font-size: 18px;
     font-weight: 700;
     color: #ffffff;
+    white-space: nowrap;
   }
   
   .admin-icon {
     font-size: 22px;
     color: #60a5fa; /* Och ko'k */
+  }
+  
+  /* CHIQISH TUGMASI STILI */
+  .btn-logout {
+    background: rgba(239, 68, 68, 0.2); /* Och qizil fon */
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    color: #ffffff;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  
+  .btn-logout:hover {
+    background: #dc2626; /* Hover bo'lganda to'q qizil */
+    border-color: #dc2626;
+    color: #ffffff;
   }
   
   .admin-nav {
@@ -352,15 +384,14 @@
      6. MODAL OYNALAR (EDIT & DELETE MODAL)
      ========================================================= */
   
-  /* Modal Overlay (Orqa foni qorong'i va xira) */
   .modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: rgba(15, 23, 42, 0.6); /* To'q xira fon */
-    backdrop-filter: blur(4px); /* Blur effekti */
+    background-color: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -368,7 +399,6 @@
     animation: fadeIn 0.2s ease-in-out;
   }
   
-  /* Modal Korpusi */
   .modal-content {
     background: #ffffff;
     width: 90%;
@@ -461,7 +491,6 @@
     justify-content: center;
   }
   
-  /* Modal Tugmalari */
   .btn-cancel {
     background: #f1f5f9;
     color: #475569;
@@ -497,7 +526,6 @@
     background: #15803d;
   }
   
-  /* Delete Modal O'zgachaligi */
   .delete-modal {
     text-align: center;
   }
@@ -561,7 +589,13 @@
       padding: 12px 16px;
       height: auto;
       flex-direction: column;
+      align-items: stretch;
       gap: 12px;
+    }
+  
+    .header-left {
+      justify-content: space-between;
+      width: 100%;
     }
   
     .admin-nav {
@@ -593,11 +627,11 @@
     }
   
     .requests-grid {
-      grid-template-columns: 1fr; /* Bitta ustunga o'tadi */
+      grid-template-columns: 1fr;
     }
   
     .form-row {
-      grid-template-columns: 1fr; /* Inputlar ketma-ket tushadi */
+      grid-template-columns: 1fr;
     }
   
     .card-actions {

@@ -1,0 +1,183 @@
+/* ==========================================
+   ASOSIY FON (AYNAN RASMDAGI TO'Q KO'K)
+   ========================================== */
+   .login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #1d428a; /* Aynan rasmdagi ko'k rang HEX kodi */
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  
+  /* ==========================================
+     O'RTADAGI OQ KARTA
+     ========================================== */
+  .login-card {
+    background: #f8fafc; /* Yumshoq och oq fon */
+    padding: 40px;
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+    text-align: left;
+  }
+  
+  /* ==========================================
+     SARLAVHA QISMI
+     ========================================== */
+  .login-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  
+  .icon-circle {
+    width: 70px;
+    height: 70px;
+    background-color: #1d428a; /* Fon bilan bir xil ko'k */
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 16px auto;
+  }
+  
+  .header-icon {
+    font-size: 32px;
+    color: #ffffff;
+  }
+  
+  .login-header h2 {
+    margin: 0;
+    color: #1a202c;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  
+  .login-header p {
+    color: #718096;
+    font-size: 14px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  
+  /* ==========================================
+     INPUT GURUHLARI
+     ========================================== */
+  .login-form {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .input-group {
+    margin-bottom: 20px;
+  }
+  
+  .input-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #2d3748;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  
+  .input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  
+  .input-icon {
+    position: absolute;
+    left: 16px;
+    color: #8fa0b5;
+    font-size: 18px;
+    pointer-events: none;
+  }
+  
+  /* RASMDAGI OCH HAVO RANG INPUTLAR */
+  .input-wrapper input {
+    width: 100%;
+    padding: 14px 16px 14px 48px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    background-color: #e8f0fe; /* Rasmdagi och havo rang input foni */
+    color: #1a202c;
+    box-sizing: border-box;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+  
+  .input-wrapper input::placeholder {
+    color: #a0aec0;
+  }
+  
+  .input-wrapper input:focus {
+    border-color: #1d428a;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(29, 66, 138, 0.15);
+  }
+  
+  /* ==========================================
+     TUGMA DIZAYNI
+     ========================================== */
+  .btn-login {
+    width: 100%;
+    padding: 14px;
+    background-color: #1d428a; /* Rasmdagi tugma rangi */
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    margin-top: 10px;
+  }
+  
+  .btn-login:hover:not(:disabled) {
+    background-color: #15326c;
+  }
+  
+  .btn-login:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  
+  .btn-login:disabled {
+    background-color: #a0aec0;
+    cursor: not-allowed;
+  }
+  
+  .btn-icon {
+    font-size: 18px;
+  }
+  
+  /* ==========================================
+     SPINNER (YUKLANISH ANIMATSIYASI)
+     ========================================== */
+  .spinner-icon {
+    animation: spin 1s linear infinite;
+    font-size: 18px;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  /* MOBIL REJIM */
+  @media (max-width: 480px) {
+    .login-card {
+      padding: 30px 20px;
+    }
+  }
