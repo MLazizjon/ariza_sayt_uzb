@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { 
   FaBriefcase, 
@@ -10,9 +10,13 @@ import {
   FaPaperPlane,
   FaUtensils,
   FaSpinner,
-  FaEdit
+  FaEdit,
+  FaVideo,
+  FaStop,
+  FaTrashAlt,
+  FaCamera
 } from 'react-icons/fa';
-import { supabase } from '../../../supabase/supabase'; // Supabase ulanish faylingiz yo'li
+import { supabase } from '../../../supabase/supabase';
 import './usermain.css';
 
 const Usermain = () => {
@@ -21,7 +25,17 @@ const Usermain = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  // Supabase'dan Admin qo'shgan barcha inputlarni yuklab olish
+  // KAMERA VA VIDEO YOZISH STATE'LARI
+  const [isRecording, setIsRecording] = useState(false);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [videoBlob, setVideoBlob] = useState(null);
+  const [videoPreview, setVideoPreview] = useState(null);
+  const [mimeType, setMimeType] = useState('video/webm'); // Avtomatik aniqlanadi
+
+  const videoRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
+  const recordedChunksRef = useRef([]);
+
   useEffect(() => {
     fetchFormFields();
   }, []);
@@ -38,7 +52,6 @@ const Usermain = () => {
 
       if (data) {
         setFields(data);
-        // Barcha inputlar uchun boshlang'ich bo'sh qiymatlarni o'rnatish
         const initialForm = {};
         data.forEach(field => { initialForm[field.name] = ''; });
         setFormData(initialForm);
@@ -51,7 +64,6 @@ const Usermain = () => {
     }
   };
 
-  // Har bir inputga mos ikonkani aniqlash
   const getIconForField = (name) => {
     switch (name) {
       case 'lavozim': return <FaBriefcase className="input-icon" />;
@@ -73,10 +85,97 @@ const Usermain = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // --- KAMERANI OCHISH ---
+  const startCamera = async () => {
+    try {
+      setIsCameraOpen(true);
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: true, 
+        audio: true 
+      });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch (err) {
+      console.error("Kameraga kirishda xatolik:", err);
+      toast.error("Kameraga ruxsat berilmadi yoki kamera topilmadi!");
+      setIsCameraOpen(false);
+    }
+  };
+
+  // --- VIDEO YOZISHNI BOSHLASH ---
+  const startRecording = () => {
+    const stream = videoRef.current.srcObject;
+    if (!stream) return;
+
+    recordedChunksRef.current = [];
+
+    // Brauzer qo'llab-quvvatlaydigan formatni aniqlash
+    let options = {};
+    if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) {
+      options = { mimeType: 'video/webm;codecs=vp9' };
+    } else if (MediaRecorder.isTypeSupported('video/mp4')) {
+      options = { mimeType: 'video/mp4' };
+    } else if (MediaRecorder.isTypeSupported('video/webm')) {
+      options = { mimeType: 'video/webm' };
+    }
+
+    const selectedMime = options.mimeType || 'video/webm';
+    setMimeType(selectedMime);
+
+    const mediaRecorder = new MediaRecorder(stream, options);
+
+    mediaRecorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        recordedChunksRef.current.push(event.data);
+      }
+    };
+
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunksRef.current, { type: selectedMime });
+      const previewUrl = URL.createObjectURL(blob);
+      setVideoBlob(blob);
+      setVideoPreview(previewUrl);
+
+      // Kamerani yopish
+      stream.getTracks().forEach(track => track.stop());
+      setIsCameraOpen(false);
+      setIsRecording(false);
+    };
+
+    mediaRecorder.start(1000); // Har 1 sekundda datani yig'ib boradi
+    mediaRecorderRef.current = mediaRecorder;
+    setIsRecording(true);
+  };
+
+  // --- VIDEO YOZISHNI TO'XTATISH ---
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+  };
+
+  // --- KAMERANI YOKI VIDEONI O'CHIRISH ---
+  const handleRemoveVideo = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject;
+      stream.getTracks().forEach(track => track.stop());
+    }
+    setIsCameraOpen(false);
+    setIsRecording(false);
+    setVideoBlob(null);
+    setVideoPreview(null);
+  };
+
+  // --- FORMANI YUBORISH ---
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Asosiy maydonlar to'ldirilganini tekshirish
+    if (isRecording) {
+      toast.warning("Iltimos, avval video yozishni to'xtating!");
+      return;
+    }
+
     if (!formData.lavozim || !(formData.telefon_raqam || formData.telefonRaqam)) {
       toast.error("Iltimos, asosiy maydonlarni (Lavozim va Telefon) to'ldiring!");
       return;
@@ -84,6 +183,30 @@ const Usermain = () => {
 
     try {
       setSubmitting(true);
+      let uploadedVideoUrl = '';
+
+      // Yozib olingan videoni Supabase Storage'ga yuklash
+      if (videoBlob) {
+        const extension = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const fileName = `${Date.now()}_camera_rec.${extension}`;
+        const filePath = `user_videos/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from('application-videos')
+          .upload(filePath, videoBlob, { 
+            contentType: mimeType,
+            cacheControl: '3600',
+            upsert: false 
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabase.storage
+          .from('application-videos')
+          .getPublicUrl(filePath);
+
+        uploadedVideoUrl = publicUrlData.publicUrl;
+      }
 
       const { 
         lavozim, 
@@ -106,26 +229,29 @@ const Usermain = () => {
         imkoniyatlar: imkoniyatlar || '',
         talablar: talablar || '',
         telefon_raqam: telefon_raqam || telefonRaqam || '',
-        extra_data: extraData, // Admin qo'shgan yangi qo'shimcha inputlar shu yerga tushadi
+        video_url: uploadedVideoUrl,
+        extra_data: extraData,
         status: 'Kutilmoqda'
       };
 
-      const { error } = await supabase
+      const { error: dbError } = await supabase
         .from('job_applications')
         .insert([newApplication]);
 
-      if (error) throw error;
+      if (dbError) throw dbError;
 
-      toast.success("E'loningiz adminga muvaffaqiyatli yuborildi!");
+      toast.success("E'loningiz va videongiz muvaffaqiyatli joylandi!");
 
-      // Formani qayta tozalash
+      // Formani tozalash
       const resetForm = {};
       fields.forEach(field => { resetForm[field.name] = ''; });
       setFormData(resetForm);
+      setVideoBlob(null);
+      setVideoPreview(null);
 
     } catch (error) {
       console.error("Yuborishda xatolik:", error.message);
-      toast.error("Arizani yuborishda xatolik yuz berdi");
+      toast.error("Arizani joylashda xatolik yuz berdi: " + error.message);
     } finally {
       setSubmitting(false);
     }
@@ -142,18 +268,16 @@ const Usermain = () => {
 
   return (
     <div className="page-wrapper">
-      {/* Yuqori Banner */}
       <div className="banner">
         <div className="banner-content">
           <h1>Restoran e'lonini joylashtirish</h1>
-          <p>Restorandagi bo'sh ish o'rni ma'lumotlarini to'ldiring va adminga yuboring.</p>
+          <p>Kamera orqali video yozib oling va adminga yuboring.</p>
         </div>
         <div className="banner-image">
           <FaUtensils />
         </div>
       </div>
 
-      {/* Asosiy Forma */}
       <div className="form-card">
         <div className="section-header">
           <div className="icon-box">
@@ -161,7 +285,7 @@ const Usermain = () => {
           </div>
           <div>
             <h2>Ish o'rni ma'lumotlari</h2>
-            <p>Barcha maydonlarni aniq to'ldiring</p>
+            <p>Formani to'ldiring hamda video yozib oling</p>
           </div>
         </div>
 
@@ -206,11 +330,62 @@ const Usermain = () => {
             );
           })}
 
-          {/* Yuborish tugmasi */}
-          <button type="submit" className="submit-btn" disabled={submitting}>
+          {/* KAMERA ORQALI VIDEO YOZISH BO'LIMI */}
+          <div className="form-group full-width">
+            <label><FaVideo /> Ish o'rni haqida video yozish:</label>
+            
+            {/* 1. Kamera ochilmagan va video ham yo'q */}
+            {!isCameraOpen && !videoPreview && (
+              <button 
+                type="button" 
+                className="btn-open-camera"
+                onClick={startCamera}
+              >
+                <FaCamera /> Kamerani ochish va Videoga olish
+              </button>
+            )}
+
+            {/* 2. Kamera ochiq holatda */}
+            {isCameraOpen && (
+              <div className="camera-box">
+                <video ref={videoRef} autoPlay playsInline muted className="live-camera-feed" />
+                <div className="camera-controls">
+                  {!isRecording ? (
+                    <button type="button" className="btn-start-rec" onClick={startRecording}>
+                      <div className="rec-dot"></div> Yozishni boshlash
+                    </button>
+                  ) : (
+                    <button type="button" className="btn-stop-rec" onClick={stopRecording}>
+                      <FaStop /> Yozishni to'xtatish
+                    </button>
+                  )}
+                  <button type="button" className="btn-cancel-cam" onClick={handleRemoveVideo}>
+                    Bekor qilish
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 3. Video yozib bo'lingandan keyingi holat */}
+            {videoPreview && (
+              <div className="recorded-video-box">
+                <p className="success-text">✅ Video muvaffaqiyatli yozib olindi!</p>
+                <video src={videoPreview} controls className="recorded-preview" />
+                <button 
+                  type="button" 
+                  className="btn-remove-video"
+                  onClick={handleRemoveVideo}
+                >
+                  <FaTrashAlt /> Videoni o'chirish / Qaytadan yozish
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button type="submit" className="submit-btn" disabled={submitting || isRecording}>
             {submitting ? (
               <>
-                <FaSpinner className="spin" /> Yuborilmoqda...
+                <FaSpinner className="spin" /> Video yuklanmoqda...
               </>
             ) : (
               <>

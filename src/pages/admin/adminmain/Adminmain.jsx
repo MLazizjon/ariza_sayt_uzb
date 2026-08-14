@@ -12,7 +12,8 @@ import {
   FaBriefcase,
   FaSpinner,
   FaExclamationTriangle,
-  FaSignOutAlt
+  FaSignOutAlt,
+  FaVideo
 } from 'react-icons/fa';
 import { supabase } from '../../../supabase/supabase';
 import './adminmain.css';
@@ -234,7 +235,7 @@ const AdminMain = ({ onLogout }) => {
             <span>Restoran Admin</span>
           </div>
 
-          {/* CHIQISH TUGMASI LOGO YONIDA */}
+          {/* CHIQISH TUGMASI */}
           {onLogout && (
             <button className="btn-logout" onClick={onLogout}>
               <FaSignOutAlt /> <span>Chiqish</span>
@@ -284,6 +285,7 @@ const AdminMain = ({ onLogout }) => {
                       <div className="info-row"><strong>Imkoniyatlar:</strong> <span>{item.imkoniyatlar || '-'}</span></div>
                       <div className="info-row"><strong>Talablar:</strong> <span>{item.talablar || '-'}</span></div>
 
+                      {/* EXTRA DATA */}
                       {item.extra_data && Object.keys(item.extra_data).length > 0 && (
                         <div className="extra-box">
                           {Object.entries(item.extra_data).map(([key, val]) => (
@@ -291,6 +293,20 @@ const AdminMain = ({ onLogout }) => {
                               <strong>{key}:</strong> <span>{val || '-'}</span>
                             </div>
                           ))}
+                        </div>
+                      )}
+
+                      {/* VIDEO BIRIKTIRILGAN BO'LSA KO'RSATISH */}
+                      {item.video_url && (
+                        <div className="video-container" style={{ marginTop: '12px' }}>
+                          <strong style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', color: '#2563eb' }}>
+                            <FaVideo /> Biriktirilgan video:
+                          </strong>
+                          <video 
+                            src={item.video_url} 
+                            controls 
+                            style={{ width: '100%', borderRadius: '8px', maxHeight: '220px', backgroundColor: '#000' }} 
+                          />
                         </div>
                       )}
                     </div>
